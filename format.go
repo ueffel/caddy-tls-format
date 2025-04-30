@@ -87,10 +87,8 @@ func init() {
 
 // Interface guards.
 var (
-	_ caddy.Module           = (*TLSVersionFilter)(nil)
 	_ logging.LogFieldFilter = (*TLSVersionFilter)(nil)
 	_ caddyfile.Unmarshaler  = (*TLSVersionFilter)(nil)
-	_ caddy.Module           = (*TLSCipherFilter)(nil)
 	_ logging.LogFieldFilter = (*TLSCipherFilter)(nil)
 	_ caddyfile.Unmarshaler  = (*TLSCipherFilter)(nil)
 )
