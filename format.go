@@ -80,9 +80,29 @@ func (f *TLSCipherFilter) UnmarshalCaddyfile(d *caddyfile.Dispenser) error {
 	return nil
 }
 
+type TLSCurveFilter struct{}
+
+func (TLSCurveFilter) CaddyModule() caddy.ModuleInfo {
+	return caddy.ModuleInfo{
+		ID:  "caddy.logging.encoders.filter.tls_curve",
+		New: func() caddy.Module { return new(TLSCurveFilter) },
+	}
+}
+
+func (t *TLSCurveFilter) Filter(in zapcore.Field) zapcore.Field {
+	in.Type = zapcore.StringType
+	in.String = tls.CurveID(in.Integer).String()
+	return in
+}
+
+func (t *TLSCurveFilter) UnmarshalCaddyfile(d *caddyfile.Dispenser) error {
+	return nil
+}
+
 func init() {
 	caddy.RegisterModule(TLSVersionFilter{})
 	caddy.RegisterModule(TLSCipherFilter{})
+	caddy.RegisterModule(TLSCurveFilter{})
 }
 
 // Interface guards.
@@ -91,4 +111,6 @@ var (
 	_ caddyfile.Unmarshaler  = (*TLSVersionFilter)(nil)
 	_ logging.LogFieldFilter = (*TLSCipherFilter)(nil)
 	_ caddyfile.Unmarshaler  = (*TLSCipherFilter)(nil)
+	_ logging.LogFieldFilter = (*TLSCurveFilter)(nil)
+	_ caddyfile.Unmarshaler  = (*TLSCurveFilter)(nil)
 )

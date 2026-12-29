@@ -1,7 +1,7 @@
 # caddy-tls-format
 
-This packages contains two log field filters to log TLS version and cipher suites in a more readable
-form.
+This packages contains three log field filters to log TLS version, cipher suites and curves in a
+more readable form.
 
 ## Installation
 
@@ -31,17 +31,26 @@ There will be two new filters to use:
 
 * **field** Probably the only sensible field to use here is: `request>tls>cipher_suite`
 
+### tls_curve
+
+```caddy-d
+<field> tls_curve
+```
+
+* **field** Probably the only sensible field to use here is: `request>tls>curve` (since Caddy v2.12)
+
 ## Example configuration
 
-The following example configuration uses the [Formatted Log
-Encoder](https://github.com/caddyserver/format-encoder)
+The following example configuration uses the [Log Transform
+Encoder](https://github.com/caddyserver/transform-encoder)
 
 ```caddy-d
 format filter {
-    wrap formatted "\"{request>method} {request>uri} {request>proto}\" {request>tls>version}/{request>tls>cipher_suite}"
+    wrap transform "\"{request>method} {request>uri} {request>proto}\" {request>tls>version}/{request>tls>cipher_suite}/{request>tls>curve}"
     fields {
         request>tls>version tls_version TLSv
         request>tls>cipher_suite tls_cipher
+        request>tls>curve tls_curve
     }
 }
 ```
@@ -49,19 +58,19 @@ format filter {
 Log output (with and without HTTPS):
 
 ```plain
-"GET / HTTP/2.0" TLSv1.3/TLS_AES_128_GCM_SHA256
-"GET / HTTP/1.1" -/-
+"GET / HTTP/2.0" TLSv1.3/TLS_AES_128_GCM_SHA256/X25519MLKEM768
+"GET / HTTP/1.1" -/-/-
 ```
 
 > For reference the configuration and output without filters:
 >
 > ```caddy-d
-> format formatted "\"{request>method} {request>uri} {request>proto}\" {request>tls>version}/{request>tls>cipher_suite}"
+> format transform "\"{requst>method} {request>uri} {request>proto}\" {request>tls>version}/{request>tls>cipher_suite}/{request>tls>curve}"
 > ```
 >
 > Log output:
 >
 > ```plain
-> "GET / HTTP/2.0" 772/4865
-> "GET / HTTP/1.1" -/-
+> "GET / HTTP/2.0" 772/4865/4588
+> "GET / HTTP/1.1" -/-/-
 > ```
